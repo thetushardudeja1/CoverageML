@@ -9,6 +9,8 @@ authors:
     given-names: Abhishek Narayan
 repository-code: "https://github.com/thetushardudeja1/CoverageML"
 license: Apache-2.0
+version: 1.0.0
+date-released: "2026-12-25"
 preferred-citation:
   type: unpublished
   title: "Machine Learning-Accelerated RTL Coverage Closure for Open-Source GPU Functional Verification"
