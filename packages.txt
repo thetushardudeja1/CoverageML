@@ -1,0 +1,7 @@
+# conda create -n coverageml --override-channels -c conda-forge --file packages.txt
+python=3.10
+numpy=1.26.4
+pandas=2.2.3
+scikit-learn=1.3.2
+shap=0.42.1
+pytest

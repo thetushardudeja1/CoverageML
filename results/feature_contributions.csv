@@ -1,0 +1,4 @@
+model,workload,hardware,input_size
+failure,0.08,0.0457,0.0288
+IPC,0.1013,0.0468,0.0562
+total coverage,0.4564,1.4282,0.0345

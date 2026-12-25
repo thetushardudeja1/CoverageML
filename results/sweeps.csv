@@ -1,0 +1,5 @@
+coverage,sweep,10_s,30_s,60_s,120_s,complete
+total,workload sweep,57.8649,71.526,82.3642,90.3811,92.1539
+total,configuration sweep,57.5089,74.2911,85.8998,92.7119,96.9385
+post_reset,workload sweep,60.2575,74.9056,85.6051,94.066,96.5412
+post_reset,configuration sweep,57.3922,73.9941,83.139,89.4567,93.6774

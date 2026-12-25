@@ -1,0 +1,7 @@
+split,workload,configuration,expected_new_lines,new_lines,predicted_s,time_s,total_s,finished,coverage_percent
+76,ocl_psort,c1_w8_t4,566.9862,561,0.6101,0.4558,0.4558,True,86.9767
+76,dotproduct2,c1_w8_t4,27.5472,25,0.8294,0.4988,0.9546,True,90.8527
+76,async_gbarrier,c4_w4_t4,22.3782,28,2.8373,4.7419,5.6966,True,95.1938
+76,packld,c2_w4_t4_dc4k,7.9635,8,1.0409,1.0419,6.7384,True,96.4341
+76,async_barrier,c4_w4_t4_l2,8.8224,16,3.3986,7.637,14.3755,True,98.9147
+76,softmax,c1_w8_t4,3.8422,4,3.3857,1.9002,16.2757,True,99.5349

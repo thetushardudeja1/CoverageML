@@ -1,0 +1,80 @@
+diff --git a/kernel/scripts/vxbin.py b/kernel/scripts/vxbin.py
+index 1dcd6a099..712bb9faa 100755
+--- a/kernel/scripts/vxbin.py
++++ b/kernel/scripts/vxbin.py
+@@ -14,6 +14,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
++import tempfile
+ import os
+ import subprocess
+ import struct
+@@ -54,7 +55,7 @@ def create_vxbin_binary(input_elf, output_bin, objcopy_path):
+     min_vma, max_vma = get_vma_size(input_elf)
+ 
+     # Create a binary data from the ELF file using objcopy
+-    temp_bin_path = '/tmp/temp_kernel.bin'
++    temp_bin_path = tempfile.mkstemp(suffix=".bin")[1]  # CoverageML: unique per build, safe in parallel
+     subprocess.check_call([objcopy_path, '-O', 'binary', input_elf, temp_bin_path])
+ 
+     # Read the binary file to determine its size
+diff --git a/sim/rtlsim/Makefile b/sim/rtlsim/Makefile
+index 7719aa62a..5a495d45d 100644
+--- a/sim/rtlsim/Makefile
++++ b/sim/rtlsim/Makefile
+@@ -81,6 +81,11 @@ SRCS += $(SRC_DIR)/processor.cpp
+ TOP = rtlsim_shim
+ 
+ VL_FLAGS = --exe
++
++# CoverageML: line coverage (make COVERAGE=1)
++ifdef COVERAGE
++	VL_FLAGS += --coverage-$(COVERAGE) -Wno-SIDEEFFECT
++endif
+ VL_FLAGS += --language 1800-2009 --assert -Wall -Wpedantic
+ VL_FLAGS += -Wno-DECLFILENAME -Wno-REDEFMACRO
+ VL_FLAGS += --x-initial unique --x-assign unique
+diff --git a/sim/rtlsim/processor.cpp b/sim/rtlsim/processor.cpp
+index 4748d2125..cf91531d9 100644
+--- a/sim/rtlsim/processor.cpp
++++ b/sim/rtlsim/processor.cpp
+@@ -11,6 +11,10 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++#include <cstdlib>
++#if VM_COVERAGE
++#include <verilated_cov.h>
++#endif
+ #include "processor.h"
+ 
+ #include "Vrtlsim_shim.h"
+@@ -111,6 +115,13 @@ public:
+     // reset the device
+     this->reset();
+ 
++  #if VM_COVERAGE
++    // CoverageML: optionally discard activity from before and during hardware reset
++    if (std::getenv("VORTEX_COVERAGE_AFTER_RESET")) {
++      Verilated::threadContextp()->coveragep()->zero();
++    }
++  #endif
++
+     // Turn on assertion after reset
+     Verilated::assertOn(true);
+   }
+@@ -123,6 +134,13 @@ public:
+     delete tfp_;
+   #endif
+ 
++  #if VM_COVERAGE
++    // CoverageML: each run must name its own coverage file; nothing is written otherwise
++    if (const char* cov_file = std::getenv("VORTEX_COVERAGE_FILE")) {
++      Verilated::threadContextp()->coveragep()->write(cov_file);
++    }
++  #endif
++
+     delete device_;
+   }
+ 

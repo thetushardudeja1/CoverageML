@@ -1,0 +1,50 @@
+workload,type,set,options
+basic,Kernel,development,-n[256]
+conv3,Kernel,development,-n[64]
+cta,Kernel,development,
+demo,Kernel,development,-n[64]
+diverge,Kernel,development,-n[16]
+dogfood,Kernel,development,-n[64] -xbar -xgbar
+dotproduct,Kernel,development,-n[128]
+dropout,Kernel,development,-n[1024]
+fence,Kernel,development,-n[64]
+io_addr,Kernel,development,-n[16]
+madmax,Kernel,development,-n[16]
+mstress,Kernel,development,-n[64]
+printf,Kernel,development,-n[4]
+relu,Kernel,development,-n[64]
+sgemm,Kernel,development,-n[32]
+sgemm2,Kernel,development,-n[16]
+sgemv,Kernel,development,-n[32]
+sort,Kernel,development,-n[16]
+stencil3d,Kernel,development,-n[32]
+vecadd,Kernel,development,-n[64]
+bfs,Kernel,evaluation,-n[1024]
+jacobi,Kernel,evaluation,-n[64]
+softmax,Kernel,evaluation,-n[64]
+pathfinder,Kernel,evaluation,-n[64]
+raycast,Kernel,evaluation,-w[80] -h[60]
+dotproduct2,Kernel,evaluation,-n[128]
+async_barrier,Kernel,evaluation,-n[16]
+async_gbarrier,Kernel,evaluation,
+packld,Kernel,evaluation,
+wsync,Kernel,evaluation,-i[1024]
+ocl_blackscholes,OpenCL,development,
+ocl_conv3,OpenCL,development,-n[32]
+ocl_dotproduct,OpenCL,development,-size=[4096]
+ocl_kmeans,OpenCL,development,-f[100] -p[100]
+ocl_oclprintf,OpenCL,development,-n[4]
+ocl_saxpy,OpenCL,development,-n[1024]
+ocl_sfilter,OpenCL,development,-n[16]
+ocl_sgemm3,OpenCL,development,-n[16]
+ocl_spmv,OpenCL,development,
+ocl_stencil,OpenCL,development,
+ocl_transpose,OpenCL,development,-width=[128] -height=[128]
+ocl_vecadd,OpenCL,development,-n[64]
+ocl_bfs,OpenCL,evaluation,
+ocl_guassian,OpenCL,evaluation,-q -s [32]
+ocl_lbm,OpenCL,evaluation,
+ocl_psort,OpenCL,evaluation,-f -n[16]
+ocl_psum,OpenCL,evaluation,-n[16]
+ocl_sgemm,OpenCL,evaluation,-n[32]
+ocl_sgemm2,OpenCL,evaluation,-n[16]

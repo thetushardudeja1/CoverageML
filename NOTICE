@@ -1,0 +1,7 @@
+CoverageML
+
+The folder simulation/ contains material derived from Vortex
+(https://github.com/vortexgpgpu/vortex), which is licensed under the Apache License 2.0:
+
+  simulation/vortex_coverage.patch   changes to the Vortex RTL simulation driver and one build script
+  simulation/kernels/                kernel binaries compiled from the unmodified Vortex regression tests

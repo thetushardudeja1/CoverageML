@@ -1,0 +1,25 @@
+coverage,method,flow,time_s,speedup_of_coverageml,speedup_of_coverageml_p10,speedup_of_coverageml_p90
+total,"Random, default inputs",simulation only,385.7281,19.4283,6.4227,46.8679
+total,"Random, default inputs",baseline,477.2078,4.1002,2.7993,6.193
+total,"Random, default inputs",optimized,426.186,7.0844,3.8446,11.354
+total,"Random, default inputs",overlapped,414.9929,8.5956,5.5581,14.8307
+total,Round-robin,simulation only,188.648,9.3501,3.2186,21.2714
+total,Round-robin,baseline,284.3468,2.4073,1.7052,3.3491
+total,Round-robin,optimized,230.8652,3.6741,2.1994,5.7643
+total,Round-robin,overlapped,204.0583,4.1374,2.8745,6.9212
+total,CoverageML (alpha=0.35),simulation only,19.9404,1.0,1.0,1.0
+total,CoverageML (alpha=0.35),baseline,114.2497,1.0,1.0,1.0
+total,CoverageML (alpha=0.35),optimized,60.1497,1.0,1.0,1.0
+total,CoverageML (alpha=0.35),overlapped,45.7995,1.0,1.0,1.0
+post_reset,"Random, default inputs",simulation only,443.7686,37.3764,16.145,103.5576
+post_reset,"Random, default inputs",baseline,539.4193,5.2494,3.9165,6.4719
+post_reset,"Random, default inputs",optimized,483.4582,9.4275,6.4554,12.0929
+post_reset,"Random, default inputs",overlapped,470.434,10.8726,6.9669,16.8863
+post_reset,Round-robin,simulation only,188.4225,15.803,6.2344,40.0082
+post_reset,Round-robin,baseline,292.9735,2.5511,2.0458,3.119
+post_reset,Round-robin,optimized,233.0058,4.2007,3.0919,5.3366
+post_reset,Round-robin,overlapped,201.9732,4.5601,3.0327,6.9059
+post_reset,CoverageML (alpha=0.35),simulation only,14.0485,1.0,1.0,1.0
+post_reset,CoverageML (alpha=0.35),baseline,112.6734,1.0,1.0,1.0
+post_reset,CoverageML (alpha=0.35),optimized,54.7232,1.0,1.0,1.0
+post_reset,CoverageML (alpha=0.35),overlapped,46.8651,1.0,1.0,1.0

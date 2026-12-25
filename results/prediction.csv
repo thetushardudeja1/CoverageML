@@ -1,0 +1,4 @@
+held_out,failure_auc,failure_accuracy,accuracy_most_confident_half,ipc_r2,coverage_r2,coverage_error
+random simulations,0.9827,0.9759,1.0,0.8193,0.9691,0.2503
+configurations,0.9867,0.9759,0.9987,0.8243,0.9033,0.4893
+workloads,0.7558,0.7991,0.9713,0.0769,0.6317,0.6736

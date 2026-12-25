@@ -1,0 +1,13 @@
+# Tools for the RTL simulations (Linux), installed by setup.sh from conda-forge.
+# The prebuilt OpenCL compiler needs libxml2.so.2, which newer versions of libxml2 do not contain.
+python=3.10
+verilator=5.028
+make
+cmake
+ccache
+gxx=13
+sysroot_linux-64=2.28
+tomli
+numpy
+pandas
+libxml2=2.13
