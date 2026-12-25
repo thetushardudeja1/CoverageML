@@ -1,4 +1,4 @@
-"""Influence of the number of training configurations and of the suite size (Fig. 7)."""
+"""Influence of the number of training configurations and of the suite size (Fig. 8)."""
 from common import RANDOM, by_measure, compare, options, run, save, seed_of, split_tasks
 
 import numpy as np

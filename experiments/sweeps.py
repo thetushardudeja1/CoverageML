@@ -1,4 +1,4 @@
-"""Workload sweeps and configuration sweeps at equal simulation budget (Table X, Fig. 8b)."""
+"""Workload sweeps and configuration sweeps at equal simulation budget (Table X, Fig. 9b)."""
 from common import options, save
 
 import numpy as np

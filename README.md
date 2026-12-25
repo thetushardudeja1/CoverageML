@@ -72,15 +72,15 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 
 | Script in `experiments/` | Result files | Paper |
 |---|---|---|
-| `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 3 and 8(a) |
+| `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 3 and 9(a) |
 | `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VII, Fig. 5(a)-(c) |
 | `per_configuration.py` | `per_configuration` | Table V |
 | `stopping.py` | `stopping` | Table VI |
-| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Sections VI-A and VI-D |
+| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Fig. 6, Section VI-A |
 | `sensitivity.py` | `sensitivity` | Table IX |
-| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table X, Fig. 8(b) |
-| `worked_example.py` | `worked_example` | Fig. 6 |
-| `scaling.py` | `training_configurations`, `suite_size` | Fig. 7 |
+| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table X, Fig. 9(b) |
+| `worked_example.py` | `worked_example` | Fig. 7 |
+| `scaling.py` | `training_configurations`, `suite_size` | Fig. 8 |
 | `build_time.py` | `build_time` | Fig. 5(d), Section VI-F |
 | `no_training.py` | `no_training` | Section VI-G |
 
