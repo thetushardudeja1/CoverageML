@@ -1,4 +1,4 @@
-"""Prediction of failures, IPC and total coverage on the development workloads (Table III, Figs. 4 and 9a)."""
+"""Prediction of failures, IPC and total coverage on the development workloads (Table III, Figs. 3 and 8a)."""
 from common import options, save
 
 import numpy as np

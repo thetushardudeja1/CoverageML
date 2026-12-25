@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use the code or the dataset, please cite the paper."
+title: "CoverageML: code, dataset and experiments"
+type: software
+authors:
+  - family-names: Dudeja
+    given-names: Tushar
+  - family-names: Tripathi
+    given-names: Abhishek Narayan
+repository-code: "https://github.com/thetushardudeja1/CoverageML"
+license: Apache-2.0
+preferred-citation:
+  type: unpublished
+  title: "Machine Learning-Accelerated RTL Coverage Closure for Open-Source GPU Functional Verification"
+  authors:
+    - family-names: Dudeja
+      given-names: Tushar
+    - family-names: Tripathi
+      given-names: Abhishek Narayan
+  notes: "Submitted to IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, under review"

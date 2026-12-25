@@ -1,4 +1,4 @@
-"""Tests and simulation time to coverage closure, with isolation forest variants (Tables IV and VII, Fig. 5)."""
+"""Tests and simulation time to coverage closure, with isolation forest variants (Tables IV and VII, Fig. 5a-c)."""
 from common import MAIN, by_measure, compare, options, run, save, seed_of, split_tasks
 
 import numpy as np

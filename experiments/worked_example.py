@@ -1,4 +1,4 @@
-"""Selection order in one split, step by step (Fig. 7).
+"""Selection order in one split, step by step (Fig. 6).
 
 The example is the split whose gains in tests and time are both closest to the
 medians over all splits (sum of the absolute logarithmic distances).

@@ -1,7 +1,10 @@
 # CoverageML
 
-Code and data for the paper *Machine Learning-Accelerated RTL Coverage Closure for Open-Source GPU
-Functional Verification*.
+Code and data for the paper:
+
+> T. Dudeja and A. N. Tripathi, "Machine Learning-Accelerated RTL Coverage Closure for Open-Source GPU
+> Functional Verification," submitted to *IEEE Transactions on Computer-Aided Design of Integrated Circuits
+> and Systems* (under review).
 
 CoverageML selects RTL tests for GPU configurations that have not been simulated before. It learns from
 the line coverage of earlier configurations, predicts which lines a test will hit and how long it will
@@ -11,6 +14,21 @@ run, and simulates the test with the best expected gain next. The repository con
 - the method and all baselines,
 - one script for each experiment in the paper, and the reference results,
 - the scripts for the RTL simulations.
+
+## Main results
+
+Median improvement over random test selection with default inputs, at 99% of the line coverage reachable on six
+configurations that were not used for training (17 evaluation workloads, 100 random splits):
+
+| Coverage | Setting | Fewer tests | Less simulation time |
+|---|---|---|---|
+| Total | time-aware (α = 0.35) | 3.0× | 19.4× |
+| Total | fewest tests (α = 0) | 4.9× | 6.7× |
+| Post-reset | time-aware (α = 0.35) | 5.2× | 37.4× |
+| Post-reset | fewest tests (α = 0) | 7.5× | 17.1× |
+
+The simulation time does not include the compilation of the configurations. With compilation, the overall time
+is 4.1× and 5.2× lower with the default build flow, and 7.1× and 9.4× lower with the faster one (α = 0.35).
 
 ## Quick start
 
@@ -54,17 +72,17 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 
 | Script in `experiments/` | Result files | Paper |
 |---|---|---|
-| `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 4 and 9(a) |
-| `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VII, Fig. 5 |
+| `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 3 and 8(a) |
+| `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VII, Fig. 5(a)-(c) |
 | `per_configuration.py` | `per_configuration` | Table V |
 | `stopping.py` | `stopping` | Table VI |
-| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Fig. 6 |
+| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Sections VI-A and VI-D |
 | `sensitivity.py` | `sensitivity` | Table IX |
-| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table X, Fig. 9(b) |
-| `worked_example.py` | `worked_example` | Fig. 7 |
-| `scaling.py` | `training_configurations`, `suite_size` | Fig. 8 |
-| `build_time.py` | `build_time` | compilation time |
-| `no_training.py` | `no_training` | selection without training coverage |
+| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table X, Fig. 8(b) |
+| `worked_example.py` | `worked_example` | Fig. 6 |
+| `scaling.py` | `training_configurations`, `suite_size` | Fig. 7 |
+| `build_time.py` | `build_time` | Fig. 5(d), Section VI-F |
+| `no_training.py` | `no_training` | Section VI-G |
 
 Values are medians over the splits. `fewer_tests` and `speedup` are medians of the ratios within each split,
 relative to random selection with default inputs, and `_p10` and `_p90` are the 10th and 90th percentiles.
@@ -131,6 +149,20 @@ not change the RTL. After a new installation, 64 repeated simulations of `c1_w2_
 counts and covered lines as the dataset. Files are written below `~/vortex-coverage`, or `$SIM_ROOT` if it is set. Line coverage
 that includes the reset can differ by a few lines between two builds, because Verilator initializes registers
 with random values.
+
+## Citation
+
+If you use the code or the dataset, please cite the paper:
+
+```bibtex
+@unpublished{dudeja_coverageml,
+  author = {Dudeja, Tushar and Tripathi, Abhishek Narayan},
+  title  = {Machine Learning-Accelerated {RTL} Coverage Closure for Open-Source {GPU} Functional Verification},
+  note   = {Submitted to IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, under review}
+}
+```
+
+For questions, please open an issue.
 
 ## License
 

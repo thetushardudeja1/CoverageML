@@ -1,4 +1,4 @@
-"""Ablation, runtime exponent and early-stop factor (Table VIII, Fig. 6) and accuracy of the line-hit and runtime models."""
+"""Ablation, runtime exponent and early-stop factor (Table VIII, Section VI-D) and accuracy of the line-hit and runtime models."""
 from common import RANDOM, by_measure, compare, options, run, save, seed_of, split_tasks
 
 from dataclasses import replace
