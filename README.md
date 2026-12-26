@@ -96,7 +96,14 @@ is a share of the lines that all default tests reach on the unseen configuration
 `select` obtains the result of a test only by simulating it. `tests/test_no_leak.py` checks this: it replaces
 the results of all tests that were not simulated yet and verifies that the selection stays the same.
 
-**Parameters.** The defaults of `coverageml.Parameters` are the values in the paper.
+**Parameters.** The defaults of `coverageml.Parameters` are the values in the paper. The random forests in
+`prediction.py` have 400 trees for Table III and Fig. 3, 300 trees for the calibration runs and 120 trees for the
+SHAP values.
+
+**Isolation forest.** `closure.py` runs the four variants of Table VII. `closure.py --forests all` runs all 16
+variants (predicted coverage or settings as features, refitted or ranked once, four uses of the runtime), and
+`closure.py --forests all --workloads development` gives the comparison on the development workloads from which the
+reported variant was chosen.
 
 ## Dataset
 
@@ -107,7 +114,7 @@ the results of all tests that were not simulated yet and verifies that the selec
 | `lines.csv` | source file, line and column of the 999 coverage points, in column order |
 | `line_presence.csv` | coverage points that exist in each configuration |
 | `configurations.csv` | the 18 configurations with their Vortex build flags |
-| `build_times.csv` | compilation time with the default and the faster build flow |
+| `build_times.csv` | compilation time with the default and the faster build flow; four default times were not measured, and `build_time.py` uses the mean of the measured builds for them |
 | `kernel_instruction_types.csv` | instruction types in the kernel binaries of ten evaluation workloads |
 
 *Total* coverage counts all activity. *Post-reset* coverage discards the activity before and during the
@@ -116,6 +123,8 @@ hardware reset; it comes from separate builds and simulations.
 Columns of the run tables:
 
 - `workload_set`: `development` or `evaluation`.
+- `workload`: the name in Vortex, with the prefix `ocl_` for OpenCL. `ocl_guassian` is the spelling used by Vortex; the
+  paper writes gaussian.
 - `input_divisor`: 1 for the default input, 4 or 8 for an input reduced by this factor.
 - `outcome`: `PASS`, `FAIL` (wrong result, assertion or crash) or `TIMEOUT` (not finished within the limit;
   the closure experiments use a limit of 60 s, and every run marked `TIMEOUT` took longer).
@@ -145,10 +154,14 @@ python collect.py ~/vortex-coverage/runs new_data
 
 Every configuration is compiled in its own folder, and every simulation writes a new coverage file.
 `vortex_coverage.patch` adds line coverage and the post-reset option to the Vortex simulation driver; it does
-not change the RTL. After a new installation, 64 repeated simulations of `c1_w2_t2` gave the same outcomes, cycle
-counts and covered lines as the dataset. Files are written below `~/vortex-coverage`, or `$SIM_ROOT` if it is set. Line coverage
-that includes the reset can differ by a few lines between two builds, because Verilator initializes registers
-with random values.
+not change the RTL. Files are written below `~/vortex-coverage`, or `$SIM_ROOT` if it is set.
+
+**Reproducibility.** 148 simulations were repeated on a second machine with a different compiler, and 64 simulations of
+`c1_w2_t2` after a new installation. All of them gave the same outcomes, cycle counts and covered lines as the first
+runs. The compilation options matter for total coverage: with the faster build flow (`SPLIT=1`), the cycle counts and
+the post-reset coverage stayed the same in the simulations that were compared, but 9 to 35 coverage points per
+simulation changed in total coverage. Verilator initializes registers with random values, and these values differ
+during the reset. The dataset was recorded with the default build flow.
 
 ## Citation
 

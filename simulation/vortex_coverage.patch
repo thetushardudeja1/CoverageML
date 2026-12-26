@@ -28,7 +28,7 @@ index 7719aa62a..5a495d45d 100644
  
  VL_FLAGS = --exe
 +
-+# CoverageML: line coverage (make COVERAGE=1)
++# CoverageML: line coverage (make COVERAGE=line)
 +ifdef COVERAGE
 +	VL_FLAGS += --coverage-$(COVERAGE) -Wno-SIDEEFFECT
 +endif
