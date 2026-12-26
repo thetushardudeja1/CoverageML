@@ -10,10 +10,13 @@ CoverageML selects RTL tests for GPU configurations that have not been simulated
 the line coverage of earlier configurations, predicts which lines a test will hit and how long it will
 run, and simulates the test with the best expected gain next. The repository contains
 
-- the coverage dataset: 49 workloads on 18 configurations of the [Vortex](https://github.com/vortexgpgpu/vortex) RISC-V GPU,
+- the [coverage dataset](#dataset): 49 workloads on 18 configurations of the [Vortex](https://github.com/vortexgpgpu/vortex) RISC-V GPU,
 - the method and all baselines,
 - one script for each experiment in the paper, and the reference results,
 - the scripts for the RTL simulations.
+
+**Dataset download:** [CoverageML-dataset-1.0.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.0.0/CoverageML-dataset-1.0.0.zip)
+([release page](https://github.com/thetushardudeja1/CoverageML/releases/tag/v1.0.0)), or browse the files in [`data/`](data).
 
 ## Main results
 
@@ -106,6 +109,9 @@ variants (predicted coverage or settings as features, refitted or ranked once, f
 reported variant was chosen.
 
 ## Dataset
+
+The dataset is in the folder [`data/`](data) of this repository. It can also be downloaded without the code as
+[CoverageML-dataset-1.0.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.0.0/CoverageML-dataset-1.0.0.zip).
 
 | File in `data/` | Content |
 |---|---|
