@@ -1,5 +1,6 @@
 """Prediction of failures, IPC and total coverage on the development workloads (Table III, Figs. 3 and 9a)."""
 from pathlib import Path
+from types import SimpleNamespace
 
 from common import options, save
 
@@ -42,8 +43,8 @@ def shap_groups(model, x, y, workloads):
     return {name: np.abs(values[:, part].sum(axis=1)).mean() for name, part in parts.items()}
 
 
-if __name__ == "__main__":
-    args = options(__doc__).parse_args()
+def load():
+    """Development runs with the features and targets of the three prediction tasks."""
     table, coverage = read_runs("total")
     keep = (table.workload_set == "development").to_numpy()
     table, coverage = table[keep].reset_index(drop=True), coverage[keep]
@@ -65,30 +66,45 @@ if __name__ == "__main__":
     kind = (table.type == "OpenCL").to_numpy(float)[:, None]
     known = np.column_stack([identity, settings, size])
     unknown = np.column_stack([settings, size, kind])       # an unseen workload has no known identity
+    return SimpleNamespace(table=table, names=names, workload=workload, configuration=configuration, passed=passed,
+                           finished=finished, failed=failed, ipc=ipc, has_ipc=has_ipc, log_ipc=log_ipc, percent=percent,
+                           identity=identity, known=known, unknown=unknown)
 
+
+def accuracy(d, x, fold, jobs):
+    """Accuracy of the three tasks for one division into folds. fold maps each task to the fold of every run."""
     def classifier():
-        return RandomForestClassifier(400, min_samples_leaf=2, class_weight="balanced", random_state=0, n_jobs=args.jobs)
+        return RandomForestClassifier(400, min_samples_leaf=2, class_weight="balanced", random_state=0, n_jobs=jobs)
 
     def regressor():
-        return RandomForestRegressor(400, min_samples_leaf=2, random_state=0, n_jobs=args.jobs)
+        return RandomForestRegressor(400, min_samples_leaf=2, random_state=0, n_jobs=jobs)
 
-    held_out = {"random simulations": np.random.default_rng(0).permutation(len(table)) % 5,
+    r1, r2, r3 = np.where(d.finished)[0], np.where(d.has_ipc)[0], np.where(d.passed)[0]
+    failure = cross_validate(classifier, x, d.failed, r1, fold["failure"])
+    speed = np.exp(cross_validate(regressor, x, d.log_ipc, r2, fold["ipc"]))
+    lines = cross_validate(regressor, x, d.percent, r3, fold["coverage"])
+    correct = ((failure > 0.5) == d.failed[r1])[np.argsort(-np.abs(failure - 0.5), kind="stable")]
+    return {"failure_auc": roc_auc_score(d.failed[r1], failure),
+            "failure_accuracy": correct.mean(), "accuracy_most_confident_half": correct[:len(correct) // 2].mean(),
+            "ipc_r2": r2_score(d.ipc[r2], speed),
+            "coverage_r2": r2_score(d.percent[r3], lines), "coverage_error": mean_absolute_error(d.percent[r3], lines)}
+
+
+if __name__ == "__main__":
+    args = options(__doc__).parse_args()
+    d = load()
+    names, workload, configuration = d.names, d.workload, d.configuration
+    passed, finished, failed, has_ipc = d.passed, d.finished, d.failed, d.has_ipc
+    ipc, percent, identity, known, unknown = d.ipc, d.percent, d.identity, d.known, d.unknown
+
+    held_out = {"random simulations": np.random.default_rng(0).permutation(len(d.table)) % 5,
                 "configurations": configuration, "workloads": workload}
     stored = pd.read_csv(FOLDS).set_index(["held_out", "group"])
     rows = []
     for name, groups in held_out.items():
-        x = unknown if name == "workloads" else known
-        r1, r2, r3 = np.where(finished)[0], np.where(has_ipc)[0], np.where(passed)[0]
         fold = {part: groups if name == "random simulations" else stored.loc[name][part].loc[groups].to_numpy()
                 for part in ("failure", "ipc", "coverage")}
-        failure = cross_validate(classifier, x, failed, r1, fold["failure"])
-        speed = np.exp(cross_validate(regressor, x, log_ipc, r2, fold["ipc"]))
-        lines = cross_validate(regressor, x, percent, r3, fold["coverage"])
-        correct = ((failure > 0.5) == failed[r1])[np.argsort(-np.abs(failure - 0.5), kind="stable")]
-        rows.append({"held_out": name, "failure_auc": roc_auc_score(failed[r1], failure),
-                     "failure_accuracy": correct.mean(), "accuracy_most_confident_half": correct[:len(correct) // 2].mean(),
-                     "ipc_r2": r2_score(ipc[r2], speed),
-                     "coverage_r2": r2_score(percent[r3], lines), "coverage_error": mean_absolute_error(percent[r3], lines)})
+        rows.append({"held_out": name, **accuracy(d, unknown if name == "workloads" else known, fold, args.jobs)})
     save(pd.DataFrame(rows), "prediction", args.output)
 
     def calibrated_auc(name, runs, seed):

@@ -10,8 +10,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-EXPERIMENTS = ("prediction", "per_configuration", "stopping", "sensitivity", "scaling", "build_time", "no_training",
-               "no_training_sensitivity", "early_stopping", "shortest_first", "guarantee", "influence", "sweeps", "worked_example", "ablation", "closure")
+EXPERIMENTS = ("prediction", "fold_divisions", "per_configuration", "stopping", "sensitivity", "scaling", "build_time",
+               "no_training", "no_training_sensitivity", "early_stopping", "shortest_first", "guarantee", "influence",
+               "sweeps", "worked_example", "ablation", "closure")
 FURTHER_DESIGNS = ("further_designs", "early_stopping", "shortest_first", "guarantee", "ablation", "closure")       # nyuzi and ibex
 
 if __name__ == "__main__":

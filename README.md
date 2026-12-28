@@ -56,7 +56,7 @@ python -m pytest tests
 python experiments/run_all.py --skip-forests
 ```
 
-The last command takes about ten minutes on a desktop computer. It writes the results to `output/` and compares them with the
+The last command takes about 15 minutes on a desktop computer. It writes the results to `output/` and compares them with the
 reference results in `results/`. Without `--skip-forests` it also runs the isolation forest baseline,
 which takes about five more minutes.
 
@@ -91,6 +91,7 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 | Script in `experiments/` | Result files | Paper |
 |---|---|---|
 | `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 3 and 9(a) |
+| `fold_divisions.py` | `fold_divisions`, `fold_divisions_summary` | Table III, Section VI-A |
 | `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VIII, Fig. 5(a)-(c) |
 | `per_configuration.py` | `per_configuration` | Table V |
 | `stopping.py` | `stopping` | Table VI |
