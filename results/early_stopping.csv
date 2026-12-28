@@ -1,0 +1,7 @@
+coverage,compared_with,tests,time_s,fewer_tests,speedup,fewer_tests_in_splits,faster_in_splits
+total,CoverageML (alpha=0.35),8.0,19.9404,1.0,1.0,0.0,0.0
+total,"Random, reduced inputs, early stopping",20.0,195.9336,2.4444,10.4991,0.92,1.0
+total,"Round-robin, early stopping",16.5,167.3962,2.0312,8.5728,0.9,0.99
+post_reset,CoverageML (alpha=0.35),6.0,14.0485,1.0,1.0,0.0,0.0
+post_reset,"Random, reduced inputs, early stopping",28.0,269.9805,4.4226,23.0809,1.0,1.0
+post_reset,"Round-robin, early stopping",17.0,181.1312,2.8,16.8809,1.0,1.0

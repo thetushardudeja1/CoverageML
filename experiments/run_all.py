@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXPERIMENTS = ("prediction", "per_configuration", "stopping", "sensitivity", "scaling", "build_time", "no_training",
-               "sweeps", "worked_example", "ablation", "closure")
+               "no_training_sensitivity", "early_stopping", "sweeps", "worked_example", "ablation", "closure")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

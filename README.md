@@ -79,13 +79,15 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 | `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VII, Fig. 5(a)-(c) |
 | `per_configuration.py` | `per_configuration` | Table V |
 | `stopping.py` | `stopping` | Table VI |
+| `early_stopping.py` | `early_stopping` | Section VI-B |
 | `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Fig. 6, Section VI-A |
 | `sensitivity.py` | `sensitivity` | Table IX |
-| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table X, Fig. 9(b) |
+| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table XI, Fig. 9(b) |
 | `worked_example.py` | `worked_example` | Fig. 7 |
 | `scaling.py` | `training_configurations`, `suite_size` | Fig. 8 |
 | `build_time.py` | `build_time` | Fig. 5(d), Section VI-F |
-| `no_training.py` | `no_training` | Section VI-G |
+| `no_training.py` | `no_training` | Table X, Section VI-G |
+| `no_training_sensitivity.py` | `no_training_sensitivity` | Section VI-G |
 
 Values are medians over the splits. `fewer_tests` and `speedup` are medians of the ratios within each split,
 relative to random selection with default inputs, and `_p10` and `_p90` are the 10th and 90th percentiles.
