@@ -3,7 +3,11 @@
 A *run* is one simulation of a workload on a configuration with one input size.
 A *test* is a pair of workload and configuration. It starts from the smallest
 input and moves to the next larger one only if the simulation fails.
+
+The environment variable COVERAGEML_DESIGN selects the design: vortex (default),
+nyuzi or ibex. The method and its parameters are the same for all of them.
 """
+import os
 from dataclasses import dataclass, fields
 from functools import lru_cache
 from pathlib import Path
@@ -11,12 +15,22 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+DESIGNS = ("vortex", "nyuzi", "ibex")
+DESIGN = os.environ.get("COVERAGEML_DESIGN", "vortex")
+if DESIGN not in DESIGNS:
+    raise ValueError(f"unknown design {DESIGN!r}, use one of {DESIGNS}")
+DATA = Path(__file__).resolve().parent.parent / "data" / ("" if DESIGN == "vortex" else DESIGN)
 TIME_LIMIT = 60.0      # seconds per simulation in the closure experiments
-START_UP = 0.3         # constant start-up time t_0 in seconds
+START_UP = {"vortex": 0.3, "nyuzi": 0.342, "ibex": 0.145}[DESIGN]     # constant start-up time t_0 in seconds
 INPUT_DIVISORS = (8, 4, 1)
 MEASURES = ("total", "post_reset")
 CONFIGURATION_FLAGS = ["l2_cache", "l3_cache", "dcache_4k", "dcache_64k", "dcache_1way"]
+
+# options of Ibex; the ordered ones are represented by their level
+MULTIPLIER = {"RV32MNone": 0, "RV32MSlow": 1, "RV32MFast": 2, "RV32MSingleCycle": 3}
+BIT_MANIPULATION = {"RV32BNone": 0, "RV32BBalanced": 1, "RV32BFull": 2}
+SWITCHES = ["BranchTargetALU", "WritebackStage", "ICache", "ICacheECC", "ICacheScramble", "BranchPredictor",
+            "DbgTriggerEn", "SecureIbex", "PMPEnable"]
 
 
 @dataclass(frozen=True)
@@ -25,7 +39,7 @@ class Candidates:
     workload: np.ndarray
     configuration: np.ndarray
     features: np.ndarray      # vector x of each configuration
-    log_size: np.ndarray      # ln(cores * warps * threads)
+    log_size: np.ndarray      # logarithm of the hardware size, see hardware()
 
     def __len__(self):
         return len(self.workload)
@@ -53,8 +67,21 @@ def configurations():
 
 
 def hardware(names):
-    """Features x and ln(cores * warps * threads) of each named configuration."""
+    """Features x and logarithm of the hardware size of each named configuration.
+
+    The size is cores * warps * threads for Vortex and cores * threads for Nyuzi. All Ibex cores have one thread.
+    """
     table = configurations().loc[names]
+    if DESIGN == "nyuzi":
+        table = table.astype(float)
+        return np.log2(table.to_numpy()), np.log(table.NUM_CORES * table.THREADS_PER_CORE).to_numpy()
+    if DESIGN == "ibex":
+        features = np.column_stack([
+            table.RV32M.map(MULTIPLIER), table.RV32B.map(BIT_MANIPULATION), table.RV32ZC != "RV32Zca",
+            table.RegFile != "RegFileFF", table.BaseIsa != "BaseIsaRV32I", table[SWITCHES],
+            np.log2(table.DbgHwBreakNum), np.log2(table.PMPNumRegions), np.log2(1 + table.MHPMCounterNum),
+            np.log2(table.MHPMCounterWidth)]).astype(float)
+        return features, np.zeros(len(table))
     size = table[["cores", "warps", "threads"]].to_numpy()
     features = np.column_stack([np.log2(size), table[CONFIGURATION_FLAGS].to_numpy(float)])
     return features, np.log(size.prod(axis=1).astype(float))

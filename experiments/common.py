@@ -1,4 +1,4 @@
-"""Shared helpers of the experiment scripts."""
+"""Shared helpers of the experiment scripts. The option --design selects the design before the data are loaded."""
 import argparse
 import os
 import sys
@@ -11,10 +11,15 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+_parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+_parser.add_argument("--design")
+_design = _parser.parse_known_args()[0].design
+if _design:
+    os.environ["COVERAGEML_DESIGN"] = _design      # inherited by the worker processes
 
 import numpy as np
 
-from coverageml.data import MEASURES
+from coverageml.data import DESIGN, DESIGNS, MEASURES
 from coverageml.evaluation import FIRST_SEED
 
 SPLITS = 100
@@ -27,7 +32,9 @@ def options(description, splits=SPLITS):
     parser.add_argument("--splits", type=int, default=splits, help="number of random splits")
     parser.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)),
                         help="number of worker processes")
-    parser.add_argument("--output", type=Path, default=ROOT / "output", help="folder of the result files")
+    parser.add_argument("--design", choices=DESIGNS, default=DESIGN, help="design whose recorded simulations are used")
+    parser.add_argument("--output", type=Path, default=ROOT / "output" / ("" if DESIGN == "vortex" else DESIGN),
+                        help="folder of the result files")
     return parser
 
 

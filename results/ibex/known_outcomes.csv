@@ -1,0 +1,41 @@
+reference,coverage,target,method,tests,time_s,fewer_tests,speedup,faster_in_splits
+all tests,total,0.95,"CoverageML (alpha=0.35), supported tests only",38.0,12.0267,0.9681,0.9987,0.29
+all tests,total,0.95,"CoverageML (alpha=0), supported tests only",40.0,44.8014,0.916,3.4378,0.94
+all tests,total,0.95,CoverageML (alpha=0.35),43.5,11.8561,1.0,1.0,0.0
+all tests,total,0.95,"Random, supported tests only",273.5,77.0785,5.9978,6.0741,1.0
+all tests,total,0.95,"Round-robin, supported tests only",121.5,30.8844,2.7875,2.6328,0.94
+supported tests only,total,0.95,"CoverageML (alpha=0.35), supported tests only",38.0,12.0267,1.0,1.0,0.0
+supported tests only,total,0.95,"CoverageML (alpha=0), supported tests only",40.0,44.8014,1.0,3.9466,0.98
+supported tests only,total,0.95,CoverageML (alpha=0.35),43.5,11.8561,1.033,1.0013,0.64
+supported tests only,total,0.95,"Random, supported tests only",273.5,77.0785,7.0769,6.4591,1.0
+supported tests only,total,0.95,"Round-robin, supported tests only",121.5,30.8844,3.1666,2.6719,0.98
+all tests,total,0.99,"CoverageML (alpha=0.35), supported tests only",73.0,18.3355,0.9848,0.994,0.25
+all tests,total,0.99,"CoverageML (alpha=0), supported tests only",72.0,63.3135,0.9059,2.6726,0.87
+all tests,total,0.99,CoverageML (alpha=0.35),82.0,22.6392,1.0,1.0,0.0
+all tests,total,0.99,"Random, supported tests only",616.75,170.1103,7.2217,7.1067,0.99
+all tests,total,0.99,"Round-robin, supported tests only",178.5,48.6093,2.1821,2.1691,0.83
+supported tests only,total,0.99,"CoverageML (alpha=0.35), supported tests only",73.0,18.3355,1.0,1.0,0.0
+supported tests only,total,0.99,"CoverageML (alpha=0), supported tests only",72.0,63.3135,0.9629,3.3506,0.93
+supported tests only,total,0.99,CoverageML (alpha=0.35),82.0,22.6392,1.0154,1.0061,0.64
+supported tests only,total,0.99,"Random, supported tests only",616.75,170.1103,8.1455,8.7935,1.0
+supported tests only,total,0.99,"Round-robin, supported tests only",178.5,48.6093,2.4115,2.4822,0.89
+all tests,post_reset,0.95,"CoverageML (alpha=0.35), supported tests only",39.0,12.1852,0.9733,1.0,0.33
+all tests,post_reset,0.95,"CoverageML (alpha=0), supported tests only",41.0,44.7573,0.901,3.3788,0.98
+all tests,post_reset,0.95,CoverageML (alpha=0.35),47.5,12.2886,1.0,1.0,0.0
+all tests,post_reset,0.95,"Random, supported tests only",288.25,80.1599,6.0413,6.0982,1.0
+all tests,post_reset,0.95,"Round-robin, supported tests only",124.5,31.7324,2.6937,2.6062,0.95
+supported tests only,post_reset,0.95,"CoverageML (alpha=0.35), supported tests only",39.0,12.1852,1.0,1.0,0.0
+supported tests only,post_reset,0.95,"CoverageML (alpha=0), supported tests only",41.0,44.7573,1.0,3.5784,0.98
+supported tests only,post_reset,0.95,CoverageML (alpha=0.35),47.5,12.2886,1.0274,1.0,0.6
+supported tests only,post_reset,0.95,"Random, supported tests only",288.25,80.1599,6.9302,6.5599,1.0
+supported tests only,post_reset,0.95,"Round-robin, supported tests only",124.5,31.7324,3.1141,2.6442,0.99
+all tests,post_reset,0.99,"CoverageML (alpha=0.35), supported tests only",74.5,18.712,0.9669,0.9934,0.27
+all tests,post_reset,0.99,"CoverageML (alpha=0), supported tests only",73.0,62.99,0.8671,2.3314,0.84
+all tests,post_reset,0.99,CoverageML (alpha=0.35),85.5,23.2261,1.0,1.0,0.0
+all tests,post_reset,0.99,"Random, supported tests only",622.75,172.0424,7.0462,7.2087,0.99
+all tests,post_reset,0.99,"Round-robin, supported tests only",188.0,55.1604,2.3716,2.2256,0.88
+supported tests only,post_reset,0.99,"CoverageML (alpha=0.35), supported tests only",74.5,18.712,1.0,1.0,0.0
+supported tests only,post_reset,0.99,"CoverageML (alpha=0), supported tests only",73.0,62.99,0.9712,3.2936,0.92
+supported tests only,post_reset,0.99,CoverageML (alpha=0.35),85.5,23.2261,1.0343,1.0066,0.64
+supported tests only,post_reset,0.99,"Random, supported tests only",622.75,172.0424,7.9939,8.9754,1.0
+supported tests only,post_reset,0.99,"Round-robin, supported tests only",188.0,55.1604,2.6057,2.6873,0.96

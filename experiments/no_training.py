@@ -1,4 +1,4 @@
-"""Ranking without any earlier RTL coverage on the ten evaluation kernels with a kernel binary (Table X, Section VI-G)."""
+"""Ranking without any earlier RTL coverage on the ten evaluation kernels with a kernel binary (Table XII, Section VI-G)."""
 from common import RANDOM, by_measure, compare, options, run, save, split_tasks
 
 import numpy as np

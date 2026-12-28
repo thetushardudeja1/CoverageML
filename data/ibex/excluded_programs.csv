@@ -1,0 +1,21 @@
+program,reason
+arch_jalr_01,not accepted by the assembler
+bench_mm,needs atomic instructions
+arch_jal_01,larger than the 1 MB memory of the simple system
+arch_cebreak_01,does not finish on the Spike reference either
+ibex_cheriot_cap_basic,needs the CHERIoT mode input of the testbench
+ibex_cheriot_nmi_test,needs interrupts from the testbench
+ibex_cheriot_nmi_untagged_mntcc_test,needs interrupts from the testbench
+ibex_debug_trigger_cause_test,needs the debug module of the testbench
+ibex_debug_zcmp_trap_test,needs the debug module of the testbench
+ibex_dummy_instr_zcmp_debug_test,needs the debug module of the testbench
+ibex_dummy_instr_zcmp_irq_test,needs interrupts from the testbench
+ibex_dummy_instr_zcmp_test,passes on no configuration of the simple system
+ibex_intg_err_nmi_test,needs error injection by the testbench
+ibex_mcounteren_lock_test,needs an input driven by the testbench
+ibex_pmp_mseccfg_test,passes on no configuration of the simple system
+ibex_smrnmi_debug_test,needs the debug module of the testbench
+ibex_smrnmi_internal_nmi_test,needs error injection by the testbench
+ibex_smrnmi_test,needs interrupts from the testbench
+ibex_top_of_memory_test,needs memory at the top of the address space
+ibex_u_mode_exec_test,passes on the 8 configurations with memory protection and reaches the cycle limit on the others

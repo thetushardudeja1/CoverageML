@@ -1,0 +1,9 @@
+coverage,compared_with,fewer_tests,speedup,faster_in_splits,geometric_mean,workload_fewer_tests_min,workload_fewer_tests_max,workload_speedup_min,workload_speedup_max,configuration_fewer_tests_min,configuration_fewer_tests_max,configuration_speedup_min,configuration_speedup_max,interval_low,interval_high
+total,Random,3.0,19.4283,1.0,17.9264,2.373,3.4643,13.4935,22.4861,2.4161,3.6603,13.8461,23.5219,4.4418,72.3479
+total,Round-robin,2.0,9.4868,1.0,8.7299,1.475,2.1429,5.8475,10.731,1.7639,2.4226,6.75,11.6048,2.0682,36.8488
+total,"Random, passing tests only",1.8095,4.5147,0.95,4.2374,1.275,1.8869,2.7002,5.0849,1.4808,2.1548,3.5015,5.5174,0.8373,21.4436
+total,"Round-robin, passing tests only",1.3229,4.5829,0.94,4.0016,1.125,1.4286,3.0682,4.6343,1.1465,1.5,3.259,5.2607,1.0624,15.072
+post_reset,Random,5.1667,37.3764,1.0,38.3206,4.5,5.275,29.3981,38.2732,4.1181,5.6131,32.1145,56.6928,12.0013,122.3593
+post_reset,Round-robin,2.8167,16.274,1.0,15.0341,2.5,3.0635,12.1823,17.6754,2.1429,3.0,11.8208,20.0551,4.2352,53.3684
+post_reset,"Random, passing tests only",3.127,9.6665,1.0,10.3454,2.75,3.3095,8.6753,10.7064,2.625,3.5,8.4906,17.0828,2.9857,35.8464
+post_reset,"Round-robin, passing tests only",2.0,8.9477,1.0,8.5082,1.8167,2.1,6.2458,9.7424,1.625,2.1667,7.1377,13.2767,2.2785,31.7709

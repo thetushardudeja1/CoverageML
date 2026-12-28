@@ -1,6 +1,6 @@
 """Constants of the online mode, and the online mode without instruction types (Section VI-G).
 
-The constants of Eq. (13) were chosen on the development kernels. Each one is halved
+The constants of Eq. (14) were chosen on the development kernels. Each one is halved
 and doubled here. Without the instruction types, no kernel binary is needed and the
 mode also runs on all evaluation and all development workloads.
 """

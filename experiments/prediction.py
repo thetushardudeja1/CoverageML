@@ -1,26 +1,26 @@
 """Prediction of failures, IPC and total coverage on the development workloads (Table III, Figs. 3 and 9a)."""
+from pathlib import Path
+
 from common import options, save
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score, roc_auc_score
-from sklearn.model_selection import GroupKFold
 
 from coverageml.data import hardware, read_runs
 
 CALIBRATION_RUNS = (0, 5, 10)
+# Five folds with nearly equal numbers of runs, from GroupKFold of scikit-learn. GroupKFold orders groups of equal size
+# differently on different processors, so the assignment is stored.
+FOLDS = Path(__file__).resolve().parent / "cross_validation_folds.csv"
 
 
-def folds(rows, groups):
-    count = min(5, len(set(groups[rows])))
-    return [(rows[a], rows[b]) for a, b in GroupKFold(count).split(rows, groups=groups[rows])]
-
-
-def cross_validate(model, x, y, rows, groups):
+def cross_validate(model, x, y, rows, fold):
     """Out-of-fold predictions. All runs of one group are in the same fold."""
     prediction = np.zeros(len(y))
-    for train, test in folds(rows, groups):
+    for number in np.unique(fold[rows]):
+        train, test = rows[fold[rows] != number], rows[fold[rows] == number]
         fitted = model().fit(x[train], y[train])
         if hasattr(fitted, "predict_proba"):
             prediction[test] = fitted.predict_proba(x[test])[:, 1]
@@ -74,13 +74,16 @@ if __name__ == "__main__":
 
     held_out = {"random simulations": np.random.default_rng(0).permutation(len(table)) % 5,
                 "configurations": configuration, "workloads": workload}
+    stored = pd.read_csv(FOLDS).set_index(["held_out", "group"])
     rows = []
     for name, groups in held_out.items():
         x = unknown if name == "workloads" else known
         r1, r2, r3 = np.where(finished)[0], np.where(has_ipc)[0], np.where(passed)[0]
-        failure = cross_validate(classifier, x, failed, r1, groups)
-        speed = np.exp(cross_validate(regressor, x, log_ipc, r2, groups))
-        lines = cross_validate(regressor, x, percent, r3, groups)
+        fold = {part: groups if name == "random simulations" else stored.loc[name][part].loc[groups].to_numpy()
+                for part in ("failure", "ipc", "coverage")}
+        failure = cross_validate(classifier, x, failed, r1, fold["failure"])
+        speed = np.exp(cross_validate(regressor, x, log_ipc, r2, fold["ipc"]))
+        lines = cross_validate(regressor, x, percent, r3, fold["coverage"])
         correct = ((failure > 0.5) == failed[r1])[np.argsort(-np.abs(failure - 0.5), kind="stable")]
         rows.append({"held_out": name, "failure_auc": roc_auc_score(failed[r1], failure),
                      "failure_accuracy": correct.mean(), "accuracy_most_confident_half": correct[:len(correct) // 2].mean(),

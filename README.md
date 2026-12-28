@@ -11,12 +11,14 @@ the line coverage of earlier configurations, predicts which lines a test will hi
 run, and simulates the test with the best expected gain next. The repository contains
 
 - the [coverage dataset](#dataset): 49 workloads on 18 configurations of the [Vortex](https://github.com/vortexgpgpu/vortex) RISC-V GPU,
+- two further [datasets](#further-designs) for the [Nyuzi](https://github.com/jbush001/NyuziProcessor) GPU and the
+  [Ibex](https://github.com/lowRISC/ibex) processor core,
 - the method and all baselines,
 - one script for each experiment in the paper, and the reference results,
 - the scripts for the RTL simulations.
 
-**Dataset download:** [CoverageML-dataset-1.0.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.0.0/CoverageML-dataset-1.0.0.zip)
-([release page](https://github.com/thetushardudeja1/CoverageML/releases/tag/v1.0.0)), or browse the files in [`data/`](data).
+Dataset download: [CoverageML-dataset-1.1.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.1.0/CoverageML-dataset-1.1.0.zip)
+([release page](https://github.com/thetushardudeja1/CoverageML/releases/tag/v1.1.0)), or browse the files in [`data/`](data).
 
 ## Main results
 
@@ -33,6 +35,16 @@ configurations that were not used for training (17 evaluation workloads, 100 ran
 The simulation time does not include the compilation of the configurations. With compilation, the overall time
 is 4.1× and 5.2× lower with the default build flow, and 7.1× and 9.4× lower with the faster one (α = 0.35).
 
+The same method with the same parameters on two further designs (total coverage, α = 0.35):
+
+| Design | Programs × configurations | Fewer tests than random | than round-robin | Less simulation time than random | than round-robin |
+|---|---|---|---|---|---|
+| Nyuzi GPU | 122 × 18 | 5.5× | 4.0× | 57.5× | 42.7× |
+| Ibex processor core | 181 × 18 | 8.1× | 7.4× | 7.9× | 6.9× |
+
+On Nyuzi, a few very slow programs dominate the simulation time. In 22 of the 100 splits, total coverage took longer than
+60 s, and the speedup over random selection in the summed time of all splits is 13.7×.
+
 ## Quick start
 
 The experiments use the recorded simulations, so no RTL simulator is needed. They run on Windows and Linux.
@@ -47,6 +59,9 @@ python experiments/run_all.py --skip-forests
 The last command takes about ten minutes on a desktop computer. It writes the results to `output/` and compares them with the
 reference results in `results/`. Without `--skip-forests` it also runs the isolation forest baseline,
 which takes about five more minutes.
+
+For the further designs, use `python experiments/run_all.py --design nyuzi` or `--design ibex`. The random forest line model in
+`ablation.py` needs several gigabytes of memory per process for these designs, so choose a small number of `--jobs`.
 
 A single experiment runs with, for example, `python experiments/closure.py --forests none`.
 
@@ -76,36 +91,50 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 | Script in `experiments/` | Result files | Paper |
 |---|---|---|
 | `prediction.py` | `prediction`, `calibration`, `feature_contributions` | Table III, Figs. 3 and 9(a) |
-| `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VII, Fig. 5(a)-(c) |
+| `closure.py` | `closure`, `closure_improvement`, `closure_splits` | Tables IV and VIII, Fig. 5(a)-(c) |
 | `per_configuration.py` | `per_configuration` | Table V |
 | `stopping.py` | `stopping` | Table VI |
 | `early_stopping.py` | `early_stopping` | Section VI-B |
-| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table VIII, Fig. 6, Section VI-A |
-| `sensitivity.py` | `sensitivity` | Table IX |
-| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table XI, Fig. 9(b) |
+| `shortest_first.py` | `shortest_first` | Table IV, Section VI-B |
+| `guarantee.py` | `guarantee` | Table XI, Section VI-D |
+| `influence.py` | `influence`, `influence_summary` | Table VII, Section VI-B |
+| `ablation.py` | `ablation`, `model_accuracy`, `reliability` | Table IX, Fig. 6, Section VI-A |
+| `sensitivity.py` | `sensitivity` | Table X |
+| `sweeps.py` | `sweeps`, `sweeps_by_file` | Table XIII, Fig. 9(b) |
 | `worked_example.py` | `worked_example` | Fig. 7 |
 | `scaling.py` | `training_configurations`, `suite_size` | Fig. 8 |
 | `build_time.py` | `build_time` | Fig. 5(d), Section VI-F |
-| `no_training.py` | `no_training` | Table X, Section VI-G |
+| `no_training.py` | `no_training` | Table XII, Section VI-G |
 | `no_training_sensitivity.py` | `no_training_sensitivity` | Section VI-G |
+| `closure.py`, `ablation.py`, `early_stopping.py`, `shortest_first.py`, `guarantee.py`, `further_designs.py` with `--design nyuzi` or `ibex` | files in `results/nyuzi` and `results/ibex` | Tables XIV and XV, Fig. 10, Section VI-I |
 
 Values are medians over the splits. `fewer_tests` and `speedup` are medians of the ratios within each split,
 relative to random selection with default inputs, and `_p10` and `_p90` are the 10th and 90th percentiles.
 
-**Protocol.** Each split takes 12 configurations for training and 6 as unseen. The main experiments use 100
+### Protocol
+
+Each split takes 12 configurations for training and 6 as unseen. The main experiments use 100
 splits with the seeds 9000 to 9099 on the 17 evaluation workloads. The parameters were chosen on the 32
 development workloads. The 18 configurations are the same for both groups of workloads. The coverage target
 is a share of the lines that all default tests reach on the unseen configurations; it is used for scoring only.
 
-**Information available to the method.** The prediction functions accept candidates without results, and
+### Information available to the method
+
+The prediction functions accept candidates without results, and
 `select` obtains the result of a test only by simulating it. `tests/test_no_leak.py` checks this: it replaces
 the results of all tests that were not simulated yet and verifies that the selection stays the same.
 
-**Parameters.** The defaults of `coverageml.Parameters` are the values in the paper. The random forests in
+### Parameters
+
+The defaults of `coverageml.Parameters` are the values in the paper. The random forests in
 `prediction.py` have 400 trees for Table III and Fig. 3, 300 trees for the calibration runs and 120 trees for the
 SHAP values.
+The five folds for unseen configurations and unseen workloads are stored in
+`experiments/cross_validation_folds.csv`, so that they are the same on every processor.
 
-**Isolation forest.** `closure.py` runs the four variants of Table VII. `closure.py --forests all` runs all 16
+### Isolation forest
+
+`closure.py` runs the four variants of Table VIII. `closure.py --forests all` runs all 16
 variants (predicted coverage or settings as features, refitted or ranked once, four uses of the runtime), and
 `closure.py --forests all --workloads development` gives the comparison on the development workloads from which the
 reported variant was chosen.
@@ -113,7 +142,7 @@ reported variant was chosen.
 ## Dataset
 
 The dataset is in the folder [`data/`](data) of this repository. It can also be downloaded without the code as
-[CoverageML-dataset-1.0.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.0.0/CoverageML-dataset-1.0.0.zip).
+[CoverageML-dataset-1.1.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.1.0/CoverageML-dataset-1.1.0.zip).
 
 | File in `data/` | Content |
 |---|---|
@@ -144,9 +173,32 @@ Columns of the run tables:
 Failed runs contribute no coverage. The total coverage data contain 2,321 simulations. The post-reset data
 contain one more, a reduced-input run of `ocl_kmeans`.
 
+### Further designs
+
+`data/nyuzi` and `data/ibex` hold the same kinds of files for the two other designs. `load` reads them if the environment
+variable `COVERAGEML_DESIGN` is set to `nyuzi` or `ibex`.
+
+| | Nyuzi | Ibex |
+|---|---|---|
+| Source version | `55b7220` | `35c95d7` |
+| Programs | tests, benchmarks and applications of the Nyuzi repository | RISC-V architecture tests, riscv-tests and their benchmarks, CoreMark, Ibex tests |
+| Simulations per coverage measure | 2,196 | 3,258 |
+| Coverage points | Verilator lines of `hardware/core` | Verilator lines of `rtl/ibex_*.sv` without the tracer |
+| Start-up time *t*₀ | 0.342 s | 0.145 s |
+
+- All programs belong to the evaluation set and use their default input. No parameter was chosen on these designs.
+- `runtime_s` is the start-up time plus the measured cycle count divided by the measured simulation rate.
+- `LIMIT` in the column `outcome` marks a Nyuzi simulation that was stopped after 300 s of recording. The closure
+  experiments use a limit of 60 s, as for Vortex.
+- 13 Nyuzi and 20 Ibex programs are not included, because they do not finish correctly within the limit or need testbench
+  functions that the simulated system lacks. One of them, `ibex_u_mode_exec_test`, passes on the 8 Ibex configurations with
+  memory protection. The Ibex programs are listed with the reason in `data/ibex/excluded_programs.csv`. For Nyuzi they
+  are `float_vectors`, `kernel_crash`, `libc_memcpy`, `libc_memset`, `stress_mmu`, `whole_meteor-contest` and the
+  `render_` programs `blend`, `clip`, `depthbuffer`, `mipmap`, `teapot`, `texture` and `triangle`.
+
 ## RTL simulations
 
-The scripts in `simulation/` repeat the simulations on Linux. They need conda, git and curl. The tools
+The scripts in `simulation/` repeat the Vortex simulations on Linux. They need conda, git and curl. The tools
 and the Vortex source take about 3 GB and each of the 36 builds about 200 MB. The complete set needs a machine
 with many cores.
 
@@ -164,7 +216,9 @@ Every configuration is compiled in its own folder, and every simulation writes a
 `vortex_coverage.patch` adds line coverage and the post-reset option to the Vortex simulation driver; it does
 not change the RTL. Files are written below `~/vortex-coverage`, or `$SIM_ROOT` if it is set.
 
-**Reproducibility.** 148 simulations were repeated on a second machine with a different compiler, and 64 simulations of
+### Reproducibility
+
+148 simulations were repeated on a second machine with a different compiler, and 64 simulations of
 `c1_w2_t2` after a new installation. All of them gave the same outcomes, cycle counts and covered lines as the first
 runs. The compilation options matter for total coverage: with the faster build flow (`SPLIT=1`), the cycle counts and
 the post-reset coverage stayed the same in the simulations that were compared, but 9 to 35 coverage points per

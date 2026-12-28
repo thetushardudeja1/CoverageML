@@ -29,10 +29,13 @@ def compare(reference, result):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "output")
+    parser.add_argument("--design", choices=("vortex", "nyuzi", "ibex"), default="vortex")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    folder = "" if args.design == "vortex" else args.design
+    args.output = args.output or ROOT / "output" / folder
     failed = False
-    references = sorted((ROOT / "results").glob("*.csv"))
+    references = sorted((ROOT / "results" / folder).glob("*.csv"))
     if not references:
         sys.exit("The folder results/ contains no reference results.")
     for path in references:

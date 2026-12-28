@@ -1,0 +1,25 @@
+coverage,compared_with,fewer_tests,speedup,fewer_tests_in_splits,faster_in_splits
+total,"Random, default inputs",5.5389,57.4611,1.0,1.0
+total,"Round-robin, default inputs",3.923,41.8829,1.0,1.0
+total,"Random, reduced inputs",5.3974,58.0664,1.0,1.0
+total,Round-robin,3.9853,42.7333,1.0,1.0
+total,Smallest configuration first,4.8026,38.5312,1.0,0.99
+total,CoverageML (alpha=0.35),1.0,1.0,0.0,0.0
+total,CoverageML (alpha=0),1.0,9.1434,0.46,0.98
+total,Time oracle,1.0,0.6475,0.46,0.0
+total,"Isolation forest, as proposed",15.1739,348.8496,1.0,1.0
+total,"Isolation forest, early stopping",15.8038,345.9173,1.0,1.0
+total,"Isolation forest, runtime, alpha=0.35",7.9523,6.3557,1.0,0.84
+total,"Isolation forest, runtime, alpha=1",9.3766,7.2265,1.0,0.86
+post_reset,"Random, default inputs",5.6414,61.4279,1.0,1.0
+post_reset,"Round-robin, default inputs",3.76,41.5788,1.0,1.0
+post_reset,"Random, reduced inputs",5.6923,62.4764,1.0,1.0
+post_reset,Round-robin,3.7936,41.244,1.0,1.0
+post_reset,Smallest configuration first,3.9696,33.2342,1.0,1.0
+post_reset,CoverageML (alpha=0.35),1.0,1.0,0.0,0.0
+post_reset,CoverageML (alpha=0),1.0392,16.1939,0.51,1.0
+post_reset,Time oracle,1.0833,0.7229,0.87,0.0
+post_reset,"Isolation forest, as proposed",13.74,308.2981,1.0,1.0
+post_reset,"Isolation forest, early stopping",14.1496,301.5704,1.0,1.0
+post_reset,"Isolation forest, runtime, alpha=0.35",7.1583,7.5032,1.0,1.0
+post_reset,"Isolation forest, runtime, alpha=1",10.6542,8.9776,1.0,1.0

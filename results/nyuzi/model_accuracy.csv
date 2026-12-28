@@ -1,0 +1,5 @@
+coverage,line_model,auc,brier,mean_deviation,share_within_0.1,median_runtime_error_factor
+total,CoverageML,0.9863,0.033,0.0122,1.0,1.1198
+total,Random forest,0.9788,0.0388,0.0362,0.9233,1.1198
+post_reset,CoverageML,0.9912,0.0257,0.0105,1.0,1.1198
+post_reset,Random forest,0.9908,0.0247,0.0177,0.9626,1.1198

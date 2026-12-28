@@ -1,4 +1,4 @@
-"""Sensitivity to the fixed constants, one constant changed at a time (Table IX)."""
+"""Sensitivity to the fixed constants, one constant changed at a time (Table X)."""
 from common import RANDOM, by_measure, compare, options, run, save, seed_of, split_tasks
 
 from dataclasses import replace
