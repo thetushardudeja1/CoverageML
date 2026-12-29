@@ -13,7 +13,8 @@ HERE = Path(__file__).resolve().parent
 EXPERIMENTS = ("prediction", "fold_divisions", "per_configuration", "stopping", "sensitivity", "scaling", "build_time",
                "no_training", "no_training_sensitivity", "early_stopping", "shortest_first", "guarantee", "influence",
                "sweeps", "worked_example", "ablation", "closure")
-FURTHER_DESIGNS = ("further_designs", "early_stopping", "shortest_first", "guarantee", "ablation", "closure")       # nyuzi and ibex
+FURTHER_DESIGNS = ("further_designs", "early_stopping", "shortest_first", "guarantee", "expanded_suite", "ablation",
+                   "closure")       # nyuzi and ibex
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

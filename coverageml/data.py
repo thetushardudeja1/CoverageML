@@ -6,6 +6,7 @@ input and moves to the next larger one only if the simulation fails.
 
 The environment variable COVERAGEML_DESIGN selects the design: vortex (default),
 nyuzi or ibex. The method and its parameters are the same for all of them.
+COVERAGEML_SUITE=expanded adds the Nyuzi or Ibex programs that the main evaluation leaves out.
 """
 import os
 from dataclasses import dataclass, fields
@@ -19,6 +20,9 @@ DESIGNS = ("vortex", "nyuzi", "ibex")
 DESIGN = os.environ.get("COVERAGEML_DESIGN", "vortex")
 if DESIGN not in DESIGNS:
     raise ValueError(f"unknown design {DESIGN!r}, use one of {DESIGNS}")
+SUITE = os.environ.get("COVERAGEML_SUITE", "main")
+if SUITE not in ("main", "expanded") or (SUITE == "expanded" and DESIGN == "vortex"):
+    raise ValueError(f"suite {SUITE!r} is not available for {DESIGN}")
 DATA = Path(__file__).resolve().parent.parent / "data" / ("" if DESIGN == "vortex" else DESIGN)
 TIME_LIMIT = 60.0      # seconds per simulation in the closure experiments
 START_UP = {"vortex": 0.3, "nyuzi": 0.342, "ibex": 0.145}[DESIGN]     # constant start-up time t_0 in seconds
@@ -87,12 +91,23 @@ def hardware(names):
     return features, np.log(size.prod(axis=1).astype(float))
 
 
+def _read(prefix, measure):
+    table = pd.read_csv(DATA / f"{prefix}runs_{measure}.csv", float_precision="round_trip")
+    packed = np.load(DATA / f"{prefix}coverage_{measure}.npz")
+    return table, np.unpackbits(packed["covered"], axis=1, count=int(packed["shape"][1])).astype(bool)
+
+
 def read_runs(measure):
     """Return the table of runs and the coverage matrix exactly as recorded."""
-    table = pd.read_csv(DATA / f"runs_{measure}.csv", float_precision="round_trip")
-    packed = np.load(DATA / f"coverage_{measure}.npz")
-    coverage = np.unpackbits(packed["covered"], axis=1, count=int(packed["shape"][1])).astype(bool)
-    return table, coverage
+    table, coverage = _read("", measure)
+    if SUITE == "main":
+        return table, coverage
+    added, added_coverage = _read("expanded_", measure)
+    # the column position is the row of the simulation in the complete recording
+    main = np.setdiff1d(np.arange(len(table) + len(added)), added.position)
+    order = np.argsort(np.r_[main, added.position])
+    table = pd.concat([table, added.drop(columns="position")], ignore_index=True)
+    return table.iloc[order].reset_index(drop=True), np.vstack([coverage, added_coverage])[order]
 
 
 @lru_cache(maxsize=None)

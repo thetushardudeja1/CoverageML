@@ -1,4 +1,4 @@
-"""Selection without any earlier RTL coverage (Section VI).
+"""Selection without any earlier RTL coverage (Section IV-G).
 
 The ranking uses only what is known before the first simulation: the instruction
 types in the kernel binary and the RTL lines present in each build. A small
@@ -44,6 +44,7 @@ def select_without_training(candidates, presence, instructions, simulator, seed=
     tie = rng_tie(seed, n)
     done, log_time, clock = [], [], 0.0
     while waiting.any():
+        # first factor of Eq. (14)
         novelty = (weights["instruction"] * types[:, ~types_seen].sum(axis=1)
                    + weights["new_line"] * (present & ~lines_seen).sum(axis=1) * bool(done)
                    + weights["unfinished"] * (passes == 0)
@@ -56,7 +57,7 @@ def select_without_training(candidates, presence, instructions, simulator, seed=
             estimate = inputs @ coefficients + near @ (y - x @ coefficients) / (near.sum(axis=1) + 0.3)
         runtime = np.minimum(START_UP + np.exp(np.clip(estimate, -6, 6)), TIME_LIMIT)
 
-        score = novelty * (passes + 2) / (passes + failures + 2) * tie
+        score = novelty * (passes + 2) / (passes + failures + 2) * tie         # Eq. (14)
         score = np.where(stopped, score * 1e-3, score)
         score[~waiting] = -1
         test = int(score.argmax())

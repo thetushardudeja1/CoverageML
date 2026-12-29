@@ -15,6 +15,7 @@ run, and simulates the test with the best expected gain next. The repository con
   [Ibex](https://github.com/lowRISC/ibex) processor core,
 - the method and all baselines,
 - one script for each experiment in the paper, and the reference results,
+- a check that compares the numbers printed in the paper with these results,
 - the scripts for the RTL simulations.
 
 Dataset download: [CoverageML-dataset-1.1.0.zip](https://github.com/thetushardudeja1/CoverageML/releases/download/v1.1.0/CoverageML-dataset-1.1.0.zip)
@@ -65,6 +66,9 @@ For the further designs, use `python experiments/run_all.py --design nyuzi` or `
 
 A single experiment runs with, for example, `python experiments/closure.py --forests none`.
 
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) lists the steps for each result, table and figure.
+`python experiments/verify_manuscript.py` compares the numbers printed in the paper with the results.
+
 ## Using the method
 
 ```python
@@ -107,6 +111,8 @@ To use a live simulator, replace `RecordedSimulator` by an object with a method
 | `build_time.py` | `build_time` | Fig. 5(d), Section VI-F |
 | `no_training.py` | `no_training` | Table XII, Section VI-G |
 | `no_training_sensitivity.py` | `no_training_sensitivity` | Section VI-G |
+| `closure.py --forests all --output output/forest_variants` | files in `results/forest_variants` | Section VI-C |
+| `expanded_suite.py` with `--design nyuzi` or `ibex` | `expanded_suite`, `expanded_suite_splits` | Section VI-I |
 | `closure.py`, `ablation.py`, `early_stopping.py`, `shortest_first.py`, `guarantee.py`, `further_designs.py` with `--design nyuzi` or `ibex` | files in `results/nyuzi` and `results/ibex` | Tables XIV and XV, Fig. 10, Section VI-I |
 
 Values are medians over the splits. `fewer_tests` and `speedup` are medians of the ratios within each split,
@@ -122,8 +128,38 @@ is a share of the lines that all default tests reach on the unseen configuration
 ### Information available to the method
 
 The prediction functions accept candidates without results, and
-`select` obtains the result of a test only by simulating it. `tests/test_no_leak.py` checks this: it replaces
+`select` obtains the result of a test only by simulating it. `tests/test_no_leak.py` checks this for Vortex: it replaces
 the results of all tests that were not simulated yet and verifies that the selection stays the same.
+`tests/test_cross_architecture_no_leak.py` checks all three designs. It changes the coverage, the runtime and the outcome of
+these tests separately. It also checks that the training and unseen configurations are disjoint, that the target
+does not influence the selection, and that interrupted tests are counted with their time but without coverage.
+
+### Hardware representation
+
+The function `hardware` in `coverageml/data.py` turns a row of `configurations.csv` into the vector **x** of Eq. (1) and the
+hardware size *s* of Eq. (5).
+
+| | Vortex | Nyuzi | Ibex |
+|---|---|---|---|
+| **x**, log₂ of | cores, warps, threads | cores, threads per core, ways and sets of the L1 data and instruction caches, L2 sets, instruction and data TLB entries | breakpoints, PMP regions, 1 + number of performance counters, width of the performance counters |
+| **x**, other features | five 0/1 indicators: L2 cache, L3 cache, 4 kB, 64 kB and direct-mapped data cache | none | 14 build options, see below |
+| Length of **x** | 8 | 9 | 18 |
+| Hardware size *s* | cores × warps × threads | cores × threads per core | 1 |
+| Start-up time *t*₀ | 0.300 s | 0.342 s | 0.145 s |
+
+The 14 build options of Ibex are
+
+- `RV32M`, the multiplier: 0 none, 1 slow, 2 fast, 3 single cycle,
+- `RV32B`, the bit manipulation extension: 0 none, 1 balanced, 2 full,
+- `RV32ZC`, `RegFile` and `BaseIsa`: 0 for `RV32Zca`, `RegFileFF` and `BaseIsaRV32I`, otherwise 1,
+- nine switches, 0 or 1: `BranchTargetALU`, `WritebackStage`, `ICache`, `ICacheECC`, `ICacheScramble`, `BranchPredictor`,
+  `DbgTriggerEn`, `SecureIbex` and `PMPEnable`.
+
+The number of performance counters can be zero, so its feature is log₂(1 + `MHPMCounterNum`). `RV32E` and `PMPGranularity` are
+listed in `configurations.csv` but are not features. The features are not scaled.
+
+All Ibex versions have one thread. With *s* = 1, ln *s* is zero for every test, the slope β in Eq. (5) is estimated as zero,
+and Eq. (6) predicts the runtime from the weighted mean and variance of the log runtimes of the same program.
 
 ### Parameters
 
@@ -191,11 +227,40 @@ variable `COVERAGEML_DESIGN` is set to `nyuzi` or `ibex`.
 - `runtime_s` is the start-up time plus the measured cycle count divided by the measured simulation rate.
 - `LIMIT` in the column `outcome` marks a Nyuzi simulation that was stopped after 300 s of recording. The closure
   experiments use a limit of 60 s, as for Vortex.
-- 13 Nyuzi and 20 Ibex programs are not included, because they do not finish correctly within the limit or need testbench
-  functions that the simulated system lacks. One of them, `ibex_u_mode_exec_test`, passes on the 8 Ibex configurations with
-  memory protection. The Ibex programs are listed with the reason in `data/ibex/excluded_programs.csv`. For Nyuzi they
-  are `float_vectors`, `kernel_crash`, `libc_memcpy`, `libc_memset`, `stress_mmu`, `whole_meteor-contest` and the
-  `render_` programs `blend`, `clip`, `depthbuffer`, `mipmap`, `teapot`, `texture` and `triangle`.
+
+#### Excluded programs and the expanded suite
+
+13 Nyuzi and 20 Ibex programs are not in the main evaluation. `excluded_programs.csv` lists each of them with the recorded
+outcomes on the 18 configurations and the reason. The list contains programs affected by execution limits, unavailable
+testbench functions, or configuration-specific requirements:
+
+- *Execution limits*: none of the 13 Nyuzi programs completes correctly within 60 s on any configuration. `kernel_crash`,
+  `libc_memset`, `render_teapot` and `stress_mmu` pass on 1 to 14 configurations, but take longer than 60 s. The other nine
+  never pass.
+- *Testbench functions*: most of the Ibex programs need interrupts, a debug module, error injection or another input that the
+  Ibex simple system does not provide. They pass on no configuration.
+- *Configuration-specific requirement*: `ibex_u_mode_exec_test` passes on the 8 Ibex configurations with memory protection and
+  reaches the cycle limit on the other 10.
+- *Not simulated*: `arch_jalr_01` and `bench_mm` cannot be built (the first is not accepted by the assembler, the second needs
+  atomic instructions), and `arch_jal_01` is larger than the memory of the simple system.
+
+Section VI-I evaluates the sensitivity to this choice by restoring all programs that can be built and loaded: all 13 for Nyuzi
+(135 programs) and 17 for Ibex (198 programs). `expanded_runs_*.csv` and `expanded_coverage_*.npz` contain the recorded
+simulations of the restored programs in the format of the main files. The column `position` is the row of the simulation in the
+complete recording. `read_runs` and `load` include them if `COVERAGEML_SUITE` is set to `expanded`.
+These files were added after version 1.1.0 and are only in this repository, not in the dataset archive of the release.
+
+| Total coverage, 99%, α = 0.35 | Programs | Fewer tests than random | Less simulation time than random |
+|---|---|---|---|
+| Nyuzi, main suite | 122 | 5.5× | 57.5× |
+| Nyuzi, expanded suite | 135 | 5.9× | 110× |
+| Ibex, main suite | 181 | 8.1× | 7.9× |
+| Ibex, expanded suite | 198 | 8.7× | 85× |
+
+The simulation time changes much more than the number of tests, because random selection spends it on restored programs that
+fail or run into the time limit.
+
+`data/SHA256SUMS` contains the checksums of all data files. `python -m pytest tests/test_checksums.py` verifies them.
 
 ## RTL simulations
 

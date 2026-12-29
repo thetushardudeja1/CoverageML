@@ -1,0 +1,14 @@
+program,in_expanded_suite,passed,failed,limit_reached,shortest_s,longest_s,reason
+float_vectors,yes,0,8,10,143.6,300.0,ends without a correct result on 8; not finished after 300 s on 10
+kernel_crash,yes,2,9,7,23.8,300.0,"passes on 2 configurations, but only after 71 s or more; ends without a correct result on 9; not finished after 300 s on 7"
+libc_memcpy,yes,0,0,18,300.0,300.0,not finished after 300 s on 18
+libc_memset,yes,14,0,4,64.7,300.0,"passes on 14 configurations, but only after 65 s or more; not finished after 300 s on 4"
+render_blend,yes,0,14,4,64.7,300.0,ends without a correct result on 14; not finished after 300 s on 4
+render_clip,yes,0,10,8,98.5,300.0,ends without a correct result on 10; not finished after 300 s on 8
+render_depthbuffer,yes,0,13,5,72.2,300.0,ends without a correct result on 13; not finished after 300 s on 5
+render_mipmap,yes,0,6,12,175.4,300.0,ends without a correct result on 6; not finished after 300 s on 12
+render_teapot,yes,12,0,6,79.4,300.0,"passes on 12 configurations, but only after 79 s or more; not finished after 300 s on 6"
+render_texture,yes,0,14,4,48.2,300.0,ends without a correct result on 14; not finished after 300 s on 4
+render_triangle,yes,0,14,4,42.8,300.0,ends without a correct result on 14; not finished after 300 s on 4
+stress_mmu,yes,1,2,15,99.3,300.0,"passes on 1 configuration, but only after 219 s or more; ends without a correct result on 2; not finished after 300 s on 15"
+whole_meteor-contest,yes,0,0,18,300.0,300.0,not finished after 300 s on 18
